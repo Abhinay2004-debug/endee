@@ -20,3 +20,10 @@ data/*
 # Frontend
 frontend/
 frontend/*
+
+# Python virtual environment
+.venv/
+
+# Local runtime / workspace directories
+endee/
+project/

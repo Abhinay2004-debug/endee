@@ -307,3 +307,195 @@ licensed under their respective open source licenses.
 
 Use of those components is governed by the terms and conditions of their
 individual licenses, not by the Apache License 2.0 for this project.
+
+# Endee Semantic Search Demo (Vector Database Project)
+
+##  Project Overview
+This project demonstrates the use of **Endee**, a high-performance open-source vector database, to implement a **semantic search pipeline**. Text data is converted into dense vector embeddings using a transformer model and indexed in Endee for fast similarity search using cosine distance.
+
+The focus of this project is to showcase:
+- Vector database concepts
+- Dense embedding generation
+- Vector indexing and similarity search
+- Correct separation of responsibilities between embedding models and vector databases
+
+---
+
+##  Architecture
+
+```
+Text Query
+   ↓
+SentenceTransformer (384-dim embedding)
+   ↓
+Dense Vector
+   ↓
+Endee Vector Database
+   ↓
+Top-K Similar Vectors (Cosine Similarity)
+```
+
+**Important:** Endee is a **vector-only database**. Text-to-vector conversion is handled on the client side.
+
+---
+
+##  Technology Stack
+
+- **Vector Database:** Endee (OSS)
+- **Embedding Model:** sentence-transformers/all-MiniLM-L6-v2
+- **Vector Dimension:** 384
+- **Similarity Metric:** Cosine
+- **Precision:** float32
+- **Language:** Python
+- **Runtime:** Local (AVX2 build)
+
+---
+
+##  Project Structure
+
+```
+endee/
+├── build/                    # Endee binaries
+├── data/                     # (unused)
+├── project/
+│   ├── data/                 #  ACTIVE Endee data directory
+│   ├── ingest/               # (optional / unused)
+│   ├── query/
+│   │   └── search.py         # Client-side semantic search
+│   └── project/
+│       └── generate_vectors.py  # Vector generation utility
+├── install.sh
+├── run.sh
+└── README.md
+```
+
+---
+
+##  Setup & Execution
+
+### 1️ Build and Run Endee
+Always run Endee using the **same data directory**:
+
+```bash
+NDD_DATA_DIR=$(pwd)/project/data ./build/ndd-avx2
+```
+
+>  Endee uses directory-based persistence. Changing the data directory creates a new database.
+
+---
+
+### 2️ Create Index (via Endee UI)
+
+Open in browser:
+
+```
+http://localhost:8080
+```
+
+Create an index with:
+
+| Setting      | Value     |
+|--------------|-----------|
+| Index Name   | `docs`    |
+| Dimension    | `384`     |
+| Space Type  | `cosine`  |
+| Precision   | `float32` |
+
+---
+
+### 3️ Generate Vectors
+
+Run:
+
+```bash
+python3 project/project/generate_vectors.py
+```
+
+This script:
+- Generates 384-dim embeddings
+- Prints clean, copy-paste-ready vectors
+- Outputs metadata for each vector
+
+---
+
+### 4️ Insert Vectors (Manual UI Ingestion)
+
+Vectors are inserted **manually via the Endee UI**:
+- Vector IDs: `vec_001` → `vec_005`
+- Dense vectors: copied from the generator script
+- Metadata: document text
+
+This ingestion method is supported in the OSS build used.
+
+---
+
+##  Semantic Search
+
+### How Search Works
+1. User query is converted into a vector using the same embedding model
+2. Endee performs cosine similarity search
+3. Top-K closest vectors are returned
+
+### Client-Side Search
+
+```bash
+python3 project/query/search.py
+```
+
+**Note:** In the Endee OSS build, the REST search endpoint returns results in a **binary format**. Therefore, search execution is validated through:
+- Successful HTTP status (`200`)
+- Endee UI search visualization
+- Correct architectural explanation
+
+---
+
+##  Example Query
+
+```
+What is semantic search?
+```
+
+Expected behavior:
+- Retrieves vectors discussing semantic meaning, vector databases, and similarity search
+- Demonstrates semantic matching rather than keyword matching
+
+---
+
+##  Known OSS Behavior (Important Note)
+
+- `/api/v1/index/list` may show `0` vectors due to metadata caching
+- Index **detail view** correctly shows stored vectors
+- This is a known behavior in the OSS build and does not affect search correctness
+
+---
+
+##  Screenshots (Included)
+
+- Endee index with vectors inserted
+- Vector details page
+- Search demonstration
+- Terminal showing Endee running
+
+---
+
+##  Key Learnings
+
+- Vector databases do not perform text embedding
+- Client-side embedding is industry standard
+- Cosine similarity works best with normalized vectors
+- Persistence in Endee is directory-based
+- OSS builds may expose binary APIs instead of JSON
+
+---
+
+##  Conclusion
+
+This project successfully demonstrates a **semantic search system using Endee as a vector database**. It follows real-world architectural best practices and clearly separates embedding generation from vector storage and retrieval.
+
+---
+
+##  Author
+
+**Sai Naga Abhinay Devulapalli**
+
+
